@@ -1,0 +1,60 @@
+# Local multi-instance cluster test (G1: Redis Pub/Sub horizontal WS scaling)
+# Run: docker compose up --build
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: krikbuzz
+      POSTGRES_PASSWORD: krikbuzz_dev_password
+      POSTGRES_DB: krikbuzz
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krikbuzz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app-1:
+    build: .
+    environment:
+      PORT: 4001
+      NODE_ENV: production
+      DATABASE_URL: postgresql://krikbuzz:krikbuzz_dev_password@postgres:5432/krikbuzz
+      REDIS_URL: redis://redis:6379
+      SIMULATOR_ENABLED: "true" # Only 1 instance runs the simulator
+      SIMULATOR_INTERVAL_MS: "2500"
+      JWT_SECRET: local-compose-jwt-secret-change-me
+      AI_PROVIDER: auto
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "4001:4001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  app-2:
+    build: .
+    environment:
+      PORT: 4002
+      NODE_ENV: production
+      DATABASE_URL: postgresql://krikbuzz:krikbuzz_dev_password@postgres:5432/krikbuzz
+      REDIS_URL: redis://redis:6379
+      SIMULATOR_ENABLED: "false" # Receives every ball via Redis pub/sub from app-1!
+      JWT_SECRET: local-compose-jwt-secret-change-me
+      AI_PROVIDER: auto
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "4002:4002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
