@@ -22,6 +22,10 @@ export class MatchWebSocketHub {
   private wss: WebSocketServer;
   private rooms = new Map<string, Set<ClientState>>();
   private heartbeatTimer: NodeJS.Timeout;
+  private scorecardInFlight = new Map<string, Promise<MatchScorecard | null>>();
+  private scorecardCache = new Map<string, { value: MatchScorecard | null; expiresAt: number }>();
+  private replayInFlight = new Map<string, Promise<Ball[]>>();
+  private replayCache = new Map<string, { value: Ball[]; expiresAt: number }>();
 
   constructor(
     server: HttpServer,
@@ -82,6 +86,47 @@ export class MatchWebSocketHub {
     }
   }
 
+  private async getCachedScorecard(matchId: string): Promise<MatchScorecard | null> {
+    const now = Date.now();
+    const cached = this.scorecardCache.get(matchId);
+    if (cached && cached.expiresAt > now) return cached.value;
+
+    const existing = this.scorecardInFlight.get(matchId);
+    if (existing) return existing;
+
+    const promise = this.replayProvider
+      .getScorecard(matchId)
+      .then((value) => {
+        this.scorecardCache.set(matchId, { value, expiresAt: Date.now() + 1500 });
+        return value;
+      })
+      .finally(() => this.scorecardInFlight.delete(matchId));
+
+    this.scorecardInFlight.set(matchId, promise);
+    return promise;
+  }
+
+  private async getCachedBallsSince(matchId: string, sinceSeq: number): Promise<Ball[]> {
+    const key = `${matchId}:${sinceSeq}`;
+    const now = Date.now();
+    const cached = this.replayCache.get(key);
+    if (cached && cached.expiresAt > now) return cached.value;
+
+    const existing = this.replayInFlight.get(key);
+    if (existing) return existing;
+
+    const promise = this.replayProvider
+      .getBallsSince(matchId, sinceSeq)
+      .then((value) => {
+        this.replayCache.set(key, { value, expiresAt: Date.now() + 1500 });
+        return value;
+      })
+      .finally(() => this.replayInFlight.delete(key));
+
+    this.replayInFlight.set(key, promise);
+    return promise;
+  }
+
   private async handleConnection(ws: WebSocket, rawUrl: string): Promise<void> {
     let matchId = 'demo';
     let sinceSeq = 0;
@@ -133,7 +178,7 @@ export class MatchWebSocketHub {
     ws.on('error', () => this.removeClient(state));
 
     try {
-      const scorecard = await this.replayProvider.getScorecard(matchId);
+      const scorecard = await this.getCachedScorecard(matchId);
       if (!scorecard) {
         this.sendJson(ws, { type: 'error', message: `Match "${matchId}" not found` });
         ws.close(1008, 'Match not found');
@@ -149,7 +194,7 @@ export class MatchWebSocketHub {
       });
 
       // Step 2: Fetch & stream every missed ball strictly in ascending seq order
-      const missedBalls = await this.replayProvider.getBallsSince(matchId, sinceSeq);
+      const missedBalls = await this.getCachedBallsSince(matchId, sinceSeq);
       const sorted = [...missedBalls].sort((a, b) => a.seq - b.seq);
 
       for (const ball of sorted) {
