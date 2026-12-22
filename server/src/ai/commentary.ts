@@ -46,8 +46,15 @@ export async function generateAiCommentary(
     return { commentary: fallback, source: 'template' };
   }
 
+  const isFirstBallOfOver = ball.isLegal && ball.ballInOver === 1;
+  const isEndOfOver = ball.isLegal && ball.ballInOver === 6;
+
   const factPayload = {
     over: ball.displayOver,
+    overNumber: ball.overNumber,
+    ballInOver: ball.ballInOver,
+    isFirstBallOfOver,
+    isEndOfOver,
     batter: ball.batter,
     bowler: ball.bowler,
     runsOffBat: ball.runsOffBat,
@@ -62,16 +69,25 @@ export async function generateAiCommentary(
 
   try {
     const res = await ai.complete({
-      systemPrompt:
-        'You are a crisp live cricket commentator. Write EXACTLY ONE energetic sentence (max 22 words) describing ONLY the given ball JSON. Do NOT invent any score totals, match context, speeds, distances, or stats not in the JSON.',
+      systemPrompt: [
+        'You are a crisp live cricket commentator.',
+        'Write EXACTLY ONE energetic sentence (max 22 words) describing ONLY the given ball JSON.',
+        'STRICT RULES:',
+        '- Do NOT say "first ball" unless isFirstBallOfOver is true.',
+        '- Do NOT say "end of over", "last ball", or "finishes the over" unless isEndOfOver is true.',
+        '- Do NOT invent score totals, match context, ball speeds, distances, or stats not in the JSON.',
+      ].join('\n'),
       userPrompt: `Ball data: ${JSON.stringify(factPayload)}`,
       maxTokens: 120,
-      temperature: 0.4,
+      temperature: 0.35,
     });
 
     const cleaned = res.text.replace(/\s+/g, ' ').replace(/^["']|["']$/g, '').trim();
     const allowed = buildAllowedNumberSet(factPayload);
-    if (!cleaned || cleaned.length > 220 || hasUngroundedNumbers(cleaned, allowed)) {
+    const falseFirstBall = !isFirstBallOfOver && /\bfirst ball\b/i.test(cleaned);
+    const falseEndOfOver = !isEndOfOver && /\b(end of (?:the )?(?:\d+(?:\.\d+)?\s*)?over|last ball of the over|finishes the over|closes out the over)\b/i.test(cleaned);
+
+    if (!cleaned || cleaned.length > 220 || hasUngroundedNumbers(cleaned, allowed) || falseFirstBall || falseEndOfOver) {
       return { commentary: fallback, source: 'template' };
     }
     return { commentary: cleaned, source: 'ai' };

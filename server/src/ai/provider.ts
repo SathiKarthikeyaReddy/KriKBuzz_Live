@@ -173,7 +173,7 @@ export function createAiProvider(config: AppConfig): AiProvider {
           'groq',
           'https://api.groq.com/openai/v1',
           config.GROQ_API_KEY,
-          config.AI_MODEL || 'llama-3.1-8b-instant',
+          config.AI_MODEL || 'openai/gpt-oss-20b',
           timeout
         )
       : null;
