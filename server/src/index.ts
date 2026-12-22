@@ -20,16 +20,23 @@ async function main(): Promise<void> {
 
   const server = http.createServer(app);
   hub = new MatchWebSocketHub(server, pubsub, matches);
+  matches.setViewerCountProvider((matchId) => hub?.getConnectedCount(matchId) ?? 0);
 
   // Start always-live looping simulator for `demo` match (<= 3s/ball)
   let simulatorTimer: NodeJS.Timeout | null = null;
   if (config.SIMULATOR_ENABLED) {
     const intervalMs = Math.min(config.SIMULATOR_INTERVAL_MS, 3000);
-    // Emit one initial ball quickly if demo match has zero balls so first visitors see live data
+    // Seed initial balls if demo or secondary match has zero balls so every match feels alive
     const demo = await matches.getMatch('demo');
     if (demo && demo.lastSeq === 0) {
       for (let i = 0; i < 4; i++) {
         await matches.simulateNextBall('demo', { autoLoop: true, skipCooldown: true });
+      }
+    }
+    const secondary = await matches.getMatch('che-vs-kol');
+    if (secondary && secondary.lastSeq === 0) {
+      for (let i = 0; i < 6; i++) {
+        await matches.simulateNextBall('che-vs-kol', { autoLoop: false, skipCooldown: true });
       }
     }
     simulatorTimer = setInterval(() => {

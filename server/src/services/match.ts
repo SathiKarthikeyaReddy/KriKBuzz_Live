@@ -122,6 +122,7 @@ export type BroadcastFn = (matchId: string, msg: WsServerMessage) => Promise<voi
 
 export class MatchService {
   private broadcaster: BroadcastFn = async () => undefined;
+  private getViewerCount: (matchId: string) => number = () => 1;
   private simulateLocks = new Map<string, Promise<unknown>>();
   private cooldownUntil = new Map<string, number>();
 
@@ -134,6 +135,10 @@ export class MatchService {
 
   setBroadcaster(fn: BroadcastFn): void {
     this.broadcaster = fn;
+  }
+
+  setViewerCountProvider(fn: (matchId: string) => number): void {
+    this.getViewerCount = fn;
   }
 
   async listMatches(): Promise<Array<Match & { scorecard: MatchScorecard }>> {
@@ -163,6 +168,17 @@ export class MatchService {
   async getBallsSince(matchId: string, sinceSeq = 0, limit = 500): Promise<Ball[]> {
     const safeSince = Math.max(0, Math.floor(sinceSeq));
     const safeLimit = Math.min(Math.max(limit, 1), 2000);
+    // When fresh client requests since=0, return the MOST RECENT deliveries (in ascending order)
+    // so long-running always-live matches never starve new visitors with ancient Cycle 1 rows.
+    if (safeSince === 0) {
+      const res = await this.db.query<BallRow>(
+        `SELECT * FROM (
+           SELECT * FROM balls WHERE match_id = $1 ORDER BY seq DESC LIMIT $2
+         ) sub ORDER BY seq ASC`,
+        [matchId, safeLimit]
+      );
+      return res.rows.map(toBall);
+    }
     const res = await this.db.query<BallRow>(
       'SELECT * FROM balls WHERE match_id = $1 AND seq > $2 ORDER BY seq ASC LIMIT $3',
       [matchId, safeSince, safeLimit]
@@ -265,12 +281,27 @@ export class MatchService {
   private async startNextCycle(match: Match): Promise<Match> {
     const nextCycle = match.currentCycle + 1;
     const now = new Date().toISOString();
-    await this.db.execute(
-      `UPDATE matches
-       SET status = 'live', current_cycle = $1, current_innings = 1, target = NULL, result_text = NULL, updated_at = $2
-       WHERE id = $3`,
-      [nextCycle, now, match.id]
-    );
+    // Retain the last 3 cycles to keep free-tier SQLite/Postgres storage bounded forever
+    // while keeping `last_seq` strictly monotonic across cycles.
+    const pruneBeforeCycle = Math.max(0, nextCycle - 3);
+    await this.db.withTransaction(async (tx) => {
+      if (pruneBeforeCycle > 0) {
+        await tx.execute('DELETE FROM balls WHERE match_id = $1 AND cycle < $2', [
+          match.id,
+          pruneBeforeCycle,
+        ]);
+        await tx.execute('DELETE FROM innings_summaries WHERE match_id = $1 AND cycle < $2', [
+          match.id,
+          pruneBeforeCycle,
+        ]);
+      }
+      await tx.execute(
+        `UPDATE matches
+         SET status = 'live', current_cycle = $1, current_innings = 1, target = NULL, result_text = NULL, updated_at = $2
+         WHERE id = $3`,
+        [nextCycle, now, match.id]
+      );
+    });
     const updated: Match = {
       ...match,
       status: 'live',
@@ -528,7 +559,8 @@ export class MatchService {
     }
 
     // Fire-and-forget non-blocking AI commentary enrichment (M6a)
-    if (this.ai.enabled) {
+    // Conserve free-tier AI quota when zero live viewers are connected!
+    if (this.ai.enabled && (!options.autoLoop || this.getViewerCount(match.id) > 0)) {
       void this.enrichCommentaryAsync(ball);
     }
 
