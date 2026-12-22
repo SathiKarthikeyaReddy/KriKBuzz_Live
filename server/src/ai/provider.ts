@@ -56,6 +56,9 @@ class GeminiProvider implements AiProvider {
       if (request.jsonMode) {
         generationConfig.responseMimeType = 'application/json';
       }
+      if (this.model.startsWith('gemini-3')) {
+        generationConfig.thinkingConfig = { thinkingLevel: 'minimal' };
+      }
 
       const res = await fetch(url, {
         method: 'POST',
@@ -161,7 +164,7 @@ export function createAiProvider(config: AppConfig): AiProvider {
 
   const tryGemini = (): AiProvider | null =>
     config.GEMINI_API_KEY
-      ? new GeminiProvider(config.GEMINI_API_KEY, config.AI_MODEL || 'gemini-2.0-flash', timeout)
+      ? new GeminiProvider(config.GEMINI_API_KEY, config.AI_MODEL || 'gemini-3.5-flash-lite', timeout)
       : null;
 
   const tryGroq = (): AiProvider | null =>

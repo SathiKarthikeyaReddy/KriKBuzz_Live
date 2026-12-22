@@ -311,7 +311,7 @@ export async function askTheMatch(
         '3. Keep the answer concise (1 to 3 sentences), factual, and natural.',
       ].join('\n'),
       userPrompt: `MATCH_DATA: ${JSON.stringify(facts)}\n\nQUESTION: ${cleanQuestion}`,
-      maxTokens: 160,
+      maxTokens: 256,
       temperature: 0.1,
     });
 

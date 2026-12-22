@@ -65,7 +65,7 @@ export async function generateAiCommentary(
       systemPrompt:
         'You are a crisp live cricket commentator. Write EXACTLY ONE energetic sentence (max 22 words) describing ONLY the given ball JSON. Do NOT invent any score totals, match context, speeds, distances, or stats not in the JSON.',
       userPrompt: `Ball data: ${JSON.stringify(factPayload)}`,
-      maxTokens: 60,
+      maxTokens: 120,
       temperature: 0.4,
     });
 

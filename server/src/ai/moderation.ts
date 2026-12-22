@@ -59,7 +59,7 @@ export async function moderateChatMessage(
       systemPrompt:
         'You are a strict chat moderator for a family-friendly live cricket fan chat. Classify the message. Allow normal sports banter, excitement, cheering, and constructive criticism (e.g., "bad shot", "great bowling!"). Block abuse, profanity, harassment, hate speech, threats, or slurs. Respond ONLY with JSON: {"allowed": boolean, "reason": string | null}.',
       userPrompt: `Message: ${JSON.stringify(trimmed)}`,
-      maxTokens: 60,
+      maxTokens: 120,
       temperature: 0,
       jsonMode: true,
     });
