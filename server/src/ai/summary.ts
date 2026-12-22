@@ -81,7 +81,7 @@ export async function generateInningsSummary(
       systemPrompt:
         'Summarize a completed cricket innings using ONLY the supplied JSON facts. Return valid JSON ONLY with keys: "summary" (1 concise sentence) and "highlights" (array of EXACTLY 3 short bullet strings). Do NOT invent any numbers or facts.',
       userPrompt: JSON.stringify(facts),
-      maxTokens: 200,
+      maxTokens: 320,
       temperature: 0.2,
       jsonMode: true,
     });

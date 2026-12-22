@@ -164,7 +164,7 @@ For **per-ball commentary**, the live ball is persisted and broadcast *immediate
 
 ### C. Pluggable Multi-Provider AI Architecture
 `server/src/ai/provider.ts` abstracts LLM calls behind a single `AiProvider` interface:
-- `gemini` — Google Gemini REST API (`GEMINI_API_KEY`, default `gemini-2.0-flash`)
+- `gemini` — Google Gemini REST API (`GEMINI_API_KEY`, default `gemini-3.5-flash-lite`)
 - `groq` — OpenAI-compatible Groq endpoint (`GROQ_API_KEY`, default `llama-3.1-8b-instant`)
 - `openrouter` — OpenRouter (`OPENROUTER_API_KEY`)
 - `openai` / `custom` — Any OpenAI-compatible `AI_BASE_URL` + `AI_API_KEY` + `AI_MODEL`

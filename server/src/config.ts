@@ -23,7 +23,7 @@ const envSchema = z.object({
     .enum(['auto', 'gemini', 'groq', 'openrouter', 'openai', 'custom', 'none'])
     .default('auto'),
   AI_MODEL: z.string().optional().default(''),
-  AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(15000).default(5000),
+  AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(20000).default(10000),
   GEMINI_API_KEY: z.string().optional().default(''),
   GROQ_API_KEY: z.string().optional().default(''),
   OPENROUTER_API_KEY: z.string().optional().default(''),
