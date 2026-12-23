@@ -84,10 +84,11 @@ export async function generateAiCommentary(
 
     const cleaned = res.text.replace(/\s+/g, ' ').replace(/^["']|["']$/g, '').trim();
     const allowed = buildAllowedNumberSet(factPayload);
-    const falseFirstBall = !isFirstBallOfOver && /\bfirst ball\b/i.test(cleaned);
+    const endsCleanly = /[.!?]$/.test(cleaned);
+    const falseFirstBall = !isFirstBallOfOver && /\b(first ball|start(?:s|ing)? the over)\b/i.test(cleaned);
     const falseEndOfOver = !isEndOfOver && /\b(end of (?:the )?(?:\d+(?:\.\d+)?\s*)?over|last ball of the over|finishes the over|closes out the over)\b/i.test(cleaned);
 
-    if (!cleaned || cleaned.length > 220 || hasUngroundedNumbers(cleaned, allowed) || falseFirstBall || falseEndOfOver) {
+    if (!cleaned || !endsCleanly || cleaned.length > 220 || hasUngroundedNumbers(cleaned, allowed) || falseFirstBall || falseEndOfOver) {
       return { commentary: fallback, source: 'template' };
     }
     return { commentary: cleaned, source: 'ai' };
