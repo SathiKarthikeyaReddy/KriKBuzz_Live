@@ -359,7 +359,11 @@ export default function App() {
                   type="button"
                   role="tab"
                   aria-selected={mobileTab === id}
-                  onClick={() => setMobileTab(id)}
+                  onClick={() => {
+                    setMobileTab(id);
+                    if (id === 'feed' || id === 'scorecard') setLeftTab(id);
+                    else setRightTab(id);
+                  }}
                   className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition ${
                     mobileTab === id
                       ? 'bg-emerald-500 text-slate-950 shadow-sm'
@@ -419,7 +423,10 @@ export default function App() {
                     type="button"
                     role="tab"
                     aria-selected={leftTab === 'feed'}
-                    onClick={() => setLeftTab('feed')}
+                    onClick={() => {
+                      setLeftTab('feed');
+                      setMobileTab('feed');
+                    }}
                     className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
                       leftTab === 'feed'
                         ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
@@ -433,7 +440,10 @@ export default function App() {
                     type="button"
                     role="tab"
                     aria-selected={leftTab === 'scorecard'}
-                    onClick={() => setLeftTab('scorecard')}
+                    onClick={() => {
+                      setLeftTab('scorecard');
+                      setMobileTab('scorecard');
+                    }}
                     className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
                       leftTab === 'scorecard'
                         ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
@@ -470,7 +480,10 @@ export default function App() {
                         type="button"
                         role="tab"
                         aria-selected={rightTab === id}
-                        onClick={() => setRightTab(id)}
+                        onClick={() => {
+                          setRightTab(id);
+                          setMobileTab(id);
+                        }}
                         className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
                           rightTab === id
                             ? 'bg-emerald-500 text-slate-950 shadow-sm'
