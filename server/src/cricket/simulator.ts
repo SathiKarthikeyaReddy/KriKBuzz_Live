@@ -44,14 +44,14 @@ const DISMISSAL_TYPES: Array<Exclude<DismissalType, null>> = [
 ];
 
 function pickBowler(bowlers: string[], overNumber: number): string {
-  // Rotate bowlers from index 7..10 plus all-rounders at 4..6
+  // Rotate frontline bowlers (indices 7..10) + all-rounders (indices 4, 6), excluding wicketkeepers
   const pool = [
     bowlers[7] ?? bowlers[bowlers.length - 1],
     bowlers[8] ?? bowlers[Math.max(0, bowlers.length - 2)],
     bowlers[9] ?? bowlers[Math.max(0, bowlers.length - 3)],
     bowlers[4] ?? bowlers[0],
     bowlers[10] ?? bowlers[Math.max(0, bowlers.length - 4)],
-    bowlers[5] ?? bowlers[1],
+    bowlers[6] ?? bowlers[3],
   ];
   return pool[(overNumber - 1) % pool.length];
 }
@@ -160,9 +160,9 @@ export function generateNextDelivery(
       break;
   }
 
-  const newLegalTotal = inningsState.legalBalls + (isLegal ? 1 : 0);
   const ballInOver = isLegal ? currentLegalInOver + 1 : currentLegalInOver;
-  const displayOver = formatOvers(newLegalTotal);
+  // Standard cricket ball notation: 6th legal ball of over N is (N-1).6 (e.g. 0.6, 1.6, 2.6)
+  const displayOver = `${overNumber - 1}.${ballInOver}`;
 
   return {
     innings: inningsNumber,

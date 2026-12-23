@@ -215,7 +215,7 @@ export function computeInningsScorecard(
       fallOfWickets.push({
         wicketNumber: wickets,
         score: runs,
-        over: formatOvers(legalBalls),
+        over: ball.displayOver,
         batter: dismissedName,
         dismissalType: ball.dismissalType,
         bowler: ball.bowler,
@@ -273,11 +273,14 @@ export function computeInningsScorecard(
     isNonStriker: !b.out && b.name === lastNonStriker,
   }));
 
+  const targetReached = inningsNumber === 2 && target !== null && runs >= target;
+  const completed = wickets >= 10 || legalBalls >= maxOvers * 6 || targetReached;
+
   const bowlers = Array.from(bowlersMap.values()).map((bw) => ({
     ...bw,
     overs: formatOvers(bw.legalBalls),
     economy: bw.legalBalls > 0 ? round2((bw.runsConceded / bw.legalBalls) * 6) : 0,
-    isCurrent: bw.name === lastBowler,
+    isCurrent: !completed && bw.name === lastBowler,
   }));
 
   const overSummaries: OverSummary[] = Array.from(oversMap.entries())
@@ -300,9 +303,6 @@ export function computeInningsScorecard(
       : activeOver && activeOver.balls.length > 0
         ? activeOver.balls
         : overSummaries[overSummaries.length - 1]?.balls ?? [];
-
-  const targetReached = inningsNumber === 2 && target !== null && runs >= target;
-  const completed = wickets >= 10 || legalBalls >= maxOvers * 6 || targetReached;
 
   return {
     innings: inningsNumber,
