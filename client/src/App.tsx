@@ -310,7 +310,7 @@ export default function App() {
       <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-4 sm:px-5 sm:py-5">
         {connStatus === 'offline' && <OfflineBanner lastCachedAt={lastCachedAt} />}
 
-        {loading ? (
+        {loading && !match ? (
           <div className="space-y-4">
             <div className="h-44 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/60" />
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
