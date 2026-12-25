@@ -6,7 +6,7 @@ A real-time, mobile-first cricket match centre with <1s WebSocket fan-out, gap-f
 
 ## Live Links & Demo Accounts
 
-- **Live URL**: _Add your deployed URL here (e.g., Render / Railway / Fly.io)_
+- **Live URL**: https://krikbuzz-live-ljqb.onrender.com
 - **GitHub Repo**: `https://github.com/SathiKarthikeyaReddy/KriKBuzz_Live`
 
 | Role | Email | Password | Permissions |
