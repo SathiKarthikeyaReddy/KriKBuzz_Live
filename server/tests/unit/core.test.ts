@@ -103,6 +103,14 @@ describe('Cricket scoring engine', () => {
     expect(scorePrediction('6-10', 14)).toEqual({ actualBucket: '11+', points: 3 });
     expect(scorePrediction('0-5', 14)).toEqual({ actualBucket: '11+', points: 0 });
   });
+
+  it('records fall-of-wickets using standard ball-by-ball notation (e.g. 0.6)', () => {
+    const balls: Ball[] = [
+      makeBall({ seq: 6, overNumber: 1, ballInOver: 6, displayOver: '0.6', isWicket: true, dismissalType: 'caught', dismissedBatter: 'A1' }),
+    ];
+    const sc = computeInningsScorecard(1, teamA, teamB, balls, 6, null);
+    expect(sc.fallOfWickets[0]?.over).toBe('0.6');
+  });
 });
 
 describe('AI numeric grounding guardrail', () => {
