@@ -140,26 +140,29 @@ html:not(.dark) .stadium-glow {
     #f8fafc;
 }
 
-html:not(.dark) header {
-  background-color: rgba(255, 255, 255, 0.9) !important;
+html:not(.dark) header,
+html:not(.dark) .sticky-ticker {
+  background-color: rgba(255, 255, 255, 0.92) !important;
   border-color: #e2e8f0 !important;
+  color: #0f172a !important;
 }
 
 html:not(.dark) section,
 html:not(.dark) article,
-html:not(.dark) nav[role="tablist"] {
+html:not(.dark) nav[role="tablist"],
+html:not(.dark) div[role="dialog"] > div {
   background-color: #ffffff !important;
   background-image: none !important;
   border-color: #e2e8f0 !important;
   color: #0f172a !important;
 }
 
-html:not(.dark) .text-sky-200 {
-  color: #0369a1 !important;
-}
-
-html:not(.dark) .text-purple-200 {
-  color: #6d28d9 !important;
+html:not(.dark) input,
+html:not(.dark) select,
+html:not(.dark) textarea {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
 }
 
 html:not(.dark) .text-white {
@@ -177,9 +180,35 @@ html:not(.dark) .text-slate-500 {
   color: #64748b !important;
 }
 
+html:not(.dark) .text-emerald-300,
+html:not(.dark) .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html:not(.dark) .text-sky-200,
+html:not(.dark) .text-sky-300 {
+  color: #0369a1 !important;
+}
+
+html:not(.dark) .text-amber-300 {
+  color: #b45309 !important;
+}
+
+html:not(.dark) .text-purple-200,
+html:not(.dark) .text-purple-300 {
+  color: #6d28d9 !important;
+}
+
+html:not(.dark) .bg-slate-800,
+html:not(.dark) .bg-slate-800\/80,
+html:not(.dark) .bg-slate-800\/90,
+html:not(.dark) .bg-slate-900,
+html:not(.dark) .bg-slate-900\/60,
 html:not(.dark) .bg-slate-900\/70,
 html:not(.dark) .bg-slate-900\/80,
 html:not(.dark) .bg-slate-900\/90,
+html:not(.dark) .bg-slate-900\/95,
+html:not(.dark) .bg-slate-950\/40,
 html:not(.dark) .bg-slate-950\/60,
 html:not(.dark) .bg-slate-950\/70,
 html:not(.dark) .bg-slate-950\/90 {

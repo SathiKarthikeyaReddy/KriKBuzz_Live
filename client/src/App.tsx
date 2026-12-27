@@ -80,9 +80,14 @@ export default function App() {
   const [pushSupported, setPushSupported] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [showStickyTicker, setShowStickyTicker] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
 
   useEffect(() => {
-    const onScroll = () => setShowStickyTicker(window.scrollY > 220);
+    const onScroll = () => {
+      setShowStickyTicker(window.scrollY > 220);
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollPct(docH > 0 ? Math.min(100, Math.round((window.scrollY / docH) * 100)) : 0);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -321,6 +326,13 @@ export default function App() {
 
   return (
     <div className="stadium-glow min-h-screen flex flex-col">
+      {/* Top Scroll Progress Bar */}
+      <div className="fixed top-0 left-0 right-0 z-50 h-0.5 bg-transparent pointer-events-none">
+        <div
+          className="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 transition-all duration-150"
+          style={{ width: `${scrollPct}%` }}
+        />
+      </div>
       <Header
         matches={matches}
         activeMatchId={activeMatchId}
@@ -340,7 +352,7 @@ export default function App() {
       />
 
       {showStickyTicker && scorecard && (
-        <div className="sticky top-[57px] z-20 border-b border-slate-800/80 bg-[#070B14]/90 px-3 py-1.5 backdrop-blur-md">
+        <div className="sticky-ticker sticky top-[57px] z-20 border-b border-slate-800/80 bg-[#070B14]/90 px-3 py-1.5 backdrop-blur-md">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 font-mono font-bold text-white tabular-nums">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
