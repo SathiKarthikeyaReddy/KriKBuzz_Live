@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  BarChart3,
   ClipboardList,
   MessageSquare,
   Radio,
@@ -9,6 +10,7 @@ import {
 import { api } from './api/client';
 import { MatchWsClient } from './api/ws';
 import { AdminPanel } from './components/AdminPanel';
+import { AnalyticsPanel } from './components/AnalyticsPanel';
 import { AskPanel } from './components/AskPanel';
 import { AuthModal } from './components/AuthModal';
 import { BallFeed } from './components/BallFeed';
@@ -31,9 +33,9 @@ import type {
   Prediction,
 } from './types';
 
-type LeftTab = 'feed' | 'scorecard';
+type LeftTab = 'feed' | 'scorecard' | 'charts';
 type RightTab = 'predict' | 'chat' | 'ask';
-type MobileTab = 'feed' | 'scorecard' | 'predict' | 'chat' | 'ask';
+type MobileTab = 'feed' | 'scorecard' | 'charts' | 'predict' | 'chat' | 'ask';
 
 const CACHE_KEY_PREFIX = 'krikbuzz_cache_';
 
@@ -349,6 +351,7 @@ export default function App() {
                 [
                   { id: 'feed', label: 'Live', icon: Radio },
                   { id: 'scorecard', label: 'Card', icon: ClipboardList },
+                  { id: 'charts', label: 'Charts', icon: BarChart3 },
                   { id: 'predict', label: 'Predict', icon: Target },
                   { id: 'chat', label: 'Chat', icon: MessageSquare },
                   { id: 'ask', label: 'Ask AI', icon: Sparkles },
@@ -361,7 +364,7 @@ export default function App() {
                   aria-selected={mobileTab === id}
                   onClick={() => {
                     setMobileTab(id);
-                    if (id === 'feed' || id === 'scorecard') setLeftTab(id);
+                    if (id === 'feed' || id === 'scorecard' || id === 'charts') setLeftTab(id);
                     else setRightTab(id);
                   }}
                   className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-bold transition ${
@@ -384,6 +387,7 @@ export default function App() {
                 />
               )}
               {mobileTab === 'scorecard' && <ScorecardTable scorecard={scorecard} />}
+              {mobileTab === 'charts' && <AnalyticsPanel scorecard={scorecard} />}
               {mobileTab === 'predict' && (
                 <PredictionPanel
                   matchId={activeMatchId}
@@ -453,14 +457,33 @@ export default function App() {
                     <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
                     Full Scorecard
                   </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={leftTab === 'charts'}
+                    onClick={() => {
+                      setLeftTab('charts');
+                      setMobileTab('charts');
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+                      leftTab === 'charts'
+                        ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+                        : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Charts
+                  </button>
                 </div>
 
                 {leftTab === 'feed' ? (
                   <BallFeed
                     balls={balls.filter((b) => b.cycle === scorecard.cycle)}
                   />
-                ) : (
+                ) : leftTab === 'scorecard' ? (
                   <ScorecardTable scorecard={scorecard} />
+                ) : (
+                  <AnalyticsPanel scorecard={scorecard} />
                 )}
               </div>
 
