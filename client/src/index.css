@@ -149,8 +149,17 @@ html:not(.dark) section,
 html:not(.dark) article,
 html:not(.dark) nav[role="tablist"] {
   background-color: #ffffff !important;
+  background-image: none !important;
   border-color: #e2e8f0 !important;
   color: #0f172a !important;
+}
+
+html:not(.dark) .text-sky-200 {
+  color: #0369a1 !important;
+}
+
+html:not(.dark) .text-purple-200 {
+  color: #6d28d9 !important;
 }
 
 html:not(.dark) .text-white {
