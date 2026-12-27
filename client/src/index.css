@@ -127,23 +127,21 @@
     #070b14;
 }
 
-/* Crisp Light Mode adaptation when user or OS prefers light */
+/* Calm, cohesive Light Mode (soft slate surfaces, no stark white or distracting multi-color panels) */
 html:not(.dark),
 html:not(.dark) body {
-  background-color: #f8fafc;
+  background-color: #eef2f6;
   color: #0f172a;
 }
 
 html:not(.dark) .stadium-glow {
-  background:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 65%),
-    #f8fafc;
+  background: #eef2f6;
 }
 
 html:not(.dark) header,
 html:not(.dark) .sticky-ticker {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  border-color: #e2e8f0 !important;
+  background-color: rgba(248, 250, 252, 0.94) !important;
+  border-color: #cbd5e1 !important;
   color: #0f172a !important;
 }
 
@@ -151,16 +149,16 @@ html:not(.dark) section,
 html:not(.dark) article,
 html:not(.dark) nav[role="tablist"],
 html:not(.dark) div[role="dialog"] > div {
-  background-color: #ffffff !important;
+  background-color: #f8fafc !important;
   background-image: none !important;
-  border-color: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
   color: #0f172a !important;
 }
 
 html:not(.dark) input,
 html:not(.dark) select,
 html:not(.dark) textarea {
-  background-color: #f8fafc !important;
+  background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
   color: #0f172a !important;
 }
@@ -177,7 +175,7 @@ html:not(.dark) .text-slate-300 {
 
 html:not(.dark) .text-slate-400,
 html:not(.dark) .text-slate-500 {
-  color: #64748b !important;
+  color: #475569 !important;
 }
 
 html:not(.dark) .text-emerald-200,
@@ -194,6 +192,11 @@ html:not(.dark) .text-rose-300 {
 html:not(.dark) .text-amber-200,
 html:not(.dark) .text-amber-300 {
   color: #b45309 !important;
+}
+
+html:not(.dark) .text-sky-200,
+html:not(.dark) .text-sky-300 {
+  color: #0369a1 !important;
 }
 
 html:not(.dark) .text-purple-200,
@@ -213,7 +216,18 @@ html:not(.dark) .bg-slate-900\/95,
 html:not(.dark) .bg-slate-950\/40,
 html:not(.dark) .bg-slate-950\/60,
 html:not(.dark) .bg-slate-950\/70,
-html:not(.dark) .bg-slate-950\/90 {
+html:not(.dark) .bg-slate-950\/90,
+html:not(.dark) .bg-emerald-500\/10,
+html:not(.dark) .bg-emerald-500\/15,
+html:not(.dark) .bg-emerald-500\/20,
+html:not(.dark) .bg-sky-500\/10,
+html:not(.dark) .bg-sky-500\/15,
+html:not(.dark) .bg-sky-500\/20,
+html:not(.dark) .bg-amber-500\/10,
+html:not(.dark) .bg-amber-500\/15,
+html:not(.dark) .bg-amber-500\/20,
+html:not(.dark) .bg-purple-500\/20,
+html:not(.dark) .bg-rose-500\/10 {
   background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
 }
