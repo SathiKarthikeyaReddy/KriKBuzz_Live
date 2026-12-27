@@ -149,6 +149,24 @@ export function AnalyticsPanel({ scorecard }: AnalyticsPanelProps) {
                 points={`10,110 ${toPolyline(worm2)}`}
               />
             )}
+            {/* Wicket dot markers */}
+            {[...worm1, ...worm2]
+              .filter((p) => p.wickets > 0)
+              .map((p, idx) => {
+                const x = (p.over / Math.max(1, oversCount)) * 280 + 10;
+                const y = 110 - (p.total / maxWormRuns) * 95;
+                return (
+                  <circle
+                    key={`wkt-${idx}`}
+                    cx={x}
+                    cy={y}
+                    r="3.2"
+                    fill="#f43f5e"
+                    stroke="#0f172a"
+                    strokeWidth="1.2"
+                  />
+                );
+              })}
           </svg>
         )}
       </section>

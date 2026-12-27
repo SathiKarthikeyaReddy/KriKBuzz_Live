@@ -22,6 +22,7 @@ import { OfflineBanner } from './components/OfflineBanner';
 import { PredictionPanel } from './components/PredictionPanel';
 import { ScoreboardHero } from './components/ScoreboardHero';
 import { ScorecardTable } from './components/ScorecardTable';
+import { SquadsModal } from './components/SquadsModal';
 import { useAuth } from './context/AuthContext';
 import type {
   Ball,
@@ -76,6 +77,7 @@ export default function App() {
   const [rightTab, setRightTab] = useState<RightTab>('predict');
   const [mobileTab, setMobileTab] = useState<MobileTab>('feed');
   const [authOpen, setAuthOpen] = useState(false);
+  const [squadsOpen, setSquadsOpen] = useState(false);
 
   const [pushSupported, setPushSupported] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
@@ -363,13 +365,23 @@ export default function App() {
               <span className="text-slate-400">({scorecard.activeInnings.overs})</span>
               <span className="hidden sm:inline text-slate-500">· CRR {scorecard.activeInnings.runRate.toFixed(2)}</span>
             </div>
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="rounded-md border border-slate-700 px-2 py-0.5 text-[10px] font-semibold text-slate-300 hover:text-white"
-            >
-              Top ↑
-            </button>
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:inline text-slate-500">· CRR {scorecard.activeInnings.runRate.toFixed(2)}</span>
+              <button
+                type="button"
+                onClick={() => setSquadsOpen(true)}
+                className="rounded-md border border-slate-700 px-2 py-0.5 text-[10px] font-semibold text-slate-300 hover:text-white"
+              >
+                Squads
+              </button>
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="rounded-md border border-slate-700 px-2 py-0.5 text-[10px] font-semibold text-slate-300 hover:text-white"
+              >
+                Top ↑
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -625,7 +637,22 @@ export default function App() {
         Krikbuzz Live · Real-time WebSocket match centre with replay-safe sync &amp; grounded AI
       </footer>
 
+      {showStickyTicker && (
+        <button
+          type="button"
+          onClick={() => {
+            setLeftTab('feed');
+            setMobileTab('feed');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full border border-emerald-400/50 bg-emerald-500 px-4 py-1.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-950/50 transition hover:bg-emerald-400"
+        >
+          ↑ Latest ball
+        </button>
+      )}
+
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      {match && <SquadsModal open={squadsOpen} match={match} onClose={() => setSquadsOpen(false)} />}
     </div>
   );
 }

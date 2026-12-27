@@ -206,8 +206,37 @@ export function PredictionPanel({
             No predictions yet — be the first to predict the next over!
           </p>
         ) : (
-          <ol className="mt-2.5 space-y-1.5">
-            {leaderboard.slice(0, 15).map((entry) => {
+          <div className="mt-3 space-y-3">
+            {/* Top-3 Podium */}
+            {leaderboard.length >= 2 && (
+              <div className="grid grid-cols-3 gap-2">
+                {leaderboard.slice(0, 3).map((entry) => (
+                  <div
+                    key={`podium-${entry.userId}`}
+                    className={`rounded-xl border p-2 text-center ${
+                      entry.rank === 1
+                        ? 'border-amber-400/50 bg-amber-500/10'
+                        : entry.rank === 2
+                          ? 'border-slate-400/40 bg-slate-800/60'
+                          : 'border-amber-700/40 bg-amber-900/10'
+                    }`}
+                  >
+                    <div className="font-mono text-[10px] font-extrabold text-amber-300">
+                      #{entry.rank}
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] font-bold text-white">
+                      {entry.userName}
+                    </div>
+                    <div className="mt-0.5 font-mono text-xs font-extrabold text-emerald-300 tabular-nums">
+                      {entry.points} pts
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <ol className="space-y-1.5">
+              {leaderboard.slice(0, 15).map((entry) => {
               const isMe = user?.id === entry.userId;
               return (
                 <li
@@ -249,7 +278,8 @@ export function PredictionPanel({
                 </li>
               );
             })}
-          </ol>
+            </ol>
+          </div>
         )}
       </section>
     </div>
