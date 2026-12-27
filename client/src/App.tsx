@@ -17,6 +17,7 @@ import { BallFeed } from './components/BallFeed';
 import { ChatPanel } from './components/ChatPanel';
 import { Header, type ThemeMode } from './components/Header';
 import { InningsSummaryCard } from './components/InningsSummaryCard';
+import { KeyMomentsStrip } from './components/KeyMomentsStrip';
 import { OfflineBanner } from './components/OfflineBanner';
 import { PredictionPanel } from './components/PredictionPanel';
 import { ScoreboardHero } from './components/ScoreboardHero';
@@ -78,6 +79,13 @@ export default function App() {
 
   const [pushSupported, setPushSupported] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
+  const [showStickyTicker, setShowStickyTicker] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowStickyTicker(window.scrollY > 220);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem('krikbuzz_theme');
     return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
@@ -331,6 +339,29 @@ export default function App() {
         onCycleTheme={cycleTheme}
       />
 
+      {showStickyTicker && scorecard && (
+        <div className="sticky top-[57px] z-20 border-b border-slate-800/80 bg-[#070B14]/90 px-3 py-1.5 backdrop-blur-md">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 font-mono font-bold text-white tabular-nums">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>{scorecard.activeInnings.battingTeam}</span>
+              <span className="text-emerald-300">
+                {scorecard.activeInnings.runs}/{scorecard.activeInnings.wickets}
+              </span>
+              <span className="text-slate-400">({scorecard.activeInnings.overs})</span>
+              <span className="hidden sm:inline text-slate-500">· CRR {scorecard.activeInnings.runRate.toFixed(2)}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="rounded-md border border-slate-700 px-2 py-0.5 text-[10px] font-semibold text-slate-300 hover:text-white"
+            >
+              Top ↑
+            </button>
+          </div>
+        </div>
+      )}
+
       <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-4 sm:px-5 sm:py-5">
         {connStatus === 'offline' && <OfflineBanner lastCachedAt={lastCachedAt} />}
 
@@ -356,6 +387,8 @@ export default function App() {
         ) : (
           <div className="space-y-4">
             <ScoreboardHero match={match} scorecard={scorecard} latestBall={latestBall} />
+
+            <KeyMomentsStrip balls={balls.filter((b) => b.cycle === scorecard.cycle)} />
 
             {user?.role === 'admin' && token && (
               <AdminPanel matchId={activeMatchId} token={token} />
