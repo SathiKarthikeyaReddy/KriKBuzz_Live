@@ -142,4 +142,4 @@ This project was built using Antigravity (Gemini) acting across product design, 
   - Innings summaries (`server/src/ai/summary.ts`) — 3 grounded highlights at innings end.
 - **Pluggable providers supported**: Google Gemini (default), Groq, OpenRouter, OpenAI, or any OpenAI-compatible API.
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for system diagrams, ER schema, replay protocol details, and the 100,000-fan scaling analysis.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for system diagrams, ER schema, zero-gap reconnect replay protocol, AI grounding guardrails, and the 100,000-fan scaling analysis.
