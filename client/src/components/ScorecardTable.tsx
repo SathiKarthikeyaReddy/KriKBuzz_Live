@@ -165,6 +165,47 @@ export function ScorecardTable({ scorecard }: ScorecardTableProps) {
         </div>
       </div>
 
+      {/* Manhattan Over-by-Over Runs Chart */}
+      {inn.overSummaries.length > 0 && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200">
+              Over-by-Over (Manhattan)
+            </h3>
+            <span className="text-[10px] text-slate-500">Runs &amp; Wickets per over</span>
+          </div>
+          <div className="mt-3 flex items-end gap-2 h-24 pt-4">
+            {(() => {
+              const maxRuns = Math.max(12, ...inn.overSummaries.map((o) => o.runs));
+              return inn.overSummaries.map((ov) => {
+                const pct = Math.max(10, Math.round((ov.runs / maxRuns) * 100));
+                return (
+                  <div key={ov.overNumber} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                    <span className="font-mono text-[10px] font-bold text-slate-300 tabular-nums">
+                      {ov.runs}
+                      {ov.wickets > 0 && (
+                        <span className="ml-0.5 text-rose-400">/{ov.wickets}W</span>
+                      )}
+                    </span>
+                    <div
+                      style={{ height: `${pct}%` }}
+                      className={`w-full max-w-[32px] rounded-t-md transition-all ${
+                        ov.wickets > 0
+                          ? 'bg-gradient-to-t from-rose-600/80 to-rose-400'
+                          : ov.runs >= 11
+                            ? 'bg-gradient-to-t from-amber-600/80 to-amber-400'
+                            : 'bg-gradient-to-t from-emerald-700/80 to-emerald-400'
+                      }`}
+                    />
+                    <span className="font-mono text-[10px] text-slate-500">Ov {ov.overNumber}</span>
+                  </div>
+                );
+              });
+            })()}
+          </div>
+        </div>
+      )}
+
       {/* Fall of Wickets */}
       {inn.fallOfWickets.length > 0 && (
         <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5">

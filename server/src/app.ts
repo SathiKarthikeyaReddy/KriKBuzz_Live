@@ -107,7 +107,7 @@ export function createApp(deps: AppDependencies): CreatedApp {
   if (staticDir) {
     app.use(express.static(staticDir));
     app.get('*', (req, res, next) => {
-      if (req.path.startsWith('/api') || req.path.startsWith('/ws')) {
+      if (req.path.startsWith('/api') || req.path.startsWith('/ws') || req.path.startsWith('/assets/')) {
         next();
         return;
       }

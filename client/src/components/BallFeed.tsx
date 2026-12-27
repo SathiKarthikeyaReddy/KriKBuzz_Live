@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import type { Ball } from '../types';
 
 interface BallFeedProps {
   balls: Ball[];
 }
+
+type FeedFilter = 'all' | 'boundaries' | 'wickets';
 
 function getBadge(ball: Ball): { text: string; className: string } {
   if (ball.isWicket) return { text: 'W', className: 'bg-rose-500 text-white border-rose-400' };
@@ -18,9 +21,16 @@ function getBadge(ball: Ball): { text: string; className: string } {
 }
 
 export function BallFeed({ balls }: BallFeedProps) {
-  const ordered = [...balls].sort((a, b) => b.seq - a.seq);
+  const [filter, setFilter] = useState<FeedFilter>('all');
+  const ordered = [...balls]
+    .sort((a, b) => b.seq - a.seq)
+    .filter((b) => {
+      if (filter === 'boundaries') return b.runsOffBat === 4 || b.runsOffBat === 6;
+      if (filter === 'wickets') return b.isWicket;
+      return true;
+    });
 
-  if (ordered.length === 0) {
+  if (balls.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center">
         <p className="text-sm font-medium text-slate-300">Waiting for the first delivery…</p>
@@ -30,8 +40,36 @@ export function BallFeed({ balls }: BallFeedProps) {
   }
 
   return (
-    <div className="space-y-2" role="log" aria-label="Ball-by-ball commentary feed" aria-live="polite">
-      {ordered.slice(0, 60).map((ball, idx) => {
+    <div className="space-y-2.5" role="log" aria-label="Ball-by-ball commentary feed" aria-live="polite">
+      <div className="flex items-center gap-1.5" role="group" aria-label="Filter commentary">
+        {(
+          [
+            { id: 'all', label: 'All Balls' },
+            { id: 'boundaries', label: '4s & 6s' },
+            { id: 'wickets', label: 'Wickets' },
+          ] as const
+        ).map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            onClick={() => setFilter(f.id)}
+            className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+              filter === f.id
+                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+                : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      {ordered.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 p-6 text-center text-xs text-slate-400">
+          No {filter === 'wickets' ? 'wickets' : 'boundaries'} recorded in this innings yet.
+        </div>
+      ) : (
+        ordered.slice(0, 60).map((ball, idx) => {
         const badge = getBadge(ball);
         const isEndOfOver = ball.isLegal && ball.ballInOver === 6;
 
@@ -87,7 +125,8 @@ export function BallFeed({ balls }: BallFeedProps) {
             )}
           </div>
         );
-      })}
+      })
+      )}
     </div>
   );
 }
