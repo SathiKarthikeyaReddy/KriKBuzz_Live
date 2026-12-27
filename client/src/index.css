@@ -91,6 +91,35 @@
   animation: slide-in-top 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Modern 3D perspective & glassmorphism */
+.card-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .card-3d:hover {
+    transform: perspective(1000px) rotateX(1.5deg) rotateY(-1.5deg) translateY(-2px);
+    box-shadow: 0 20px 40px -15px rgba(16, 185, 129, 0.16), 0 10px 25px -10px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@keyframes scroll-3d-reveal {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(8deg) translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0) scale(1);
+  }
+}
+
+.scroll-3d-item {
+  animation: scroll-3d-reveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .stadium-glow {
   background:
     radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.16), transparent 65%),

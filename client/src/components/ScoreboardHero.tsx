@@ -98,7 +98,7 @@ export function ScoreboardHero({ match, scorecard, latestBall }: ScoreboardHeroP
     <section
       key={latestBall ? `${latestBall.matchId}-${latestBall.seq}` : 'init'}
       aria-label="Live scoreboard"
-      className={`relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-br from-[#0F172A] via-[#0B1220] to-[#081512] p-4 shadow-2xl shadow-black/40 sm:p-5 ${flashClass}`}
+      className={`card-3d relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-br from-[#0F172A]/95 via-[#0B1220]/95 to-[#081512]/95 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-5 ${flashClass}`}
     >
       {/* Top metadata row */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">

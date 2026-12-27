@@ -76,7 +76,7 @@ export function BallFeed({ balls }: BallFeedProps) {
         return (
           <div key={ball.id}>
             <article
-              className={`group flex gap-3 rounded-xl border p-3 transition ${
+              className={`card-3d scroll-3d-item group flex gap-3 rounded-xl border p-3 transition ${
                 idx === 0
                   ? 'animate-slide-in border-emerald-500/30 bg-slate-900/95'
                   : 'border-slate-800/70 bg-slate-900/60 hover:border-slate-700'
