@@ -1,5 +1,7 @@
-import { Bell, BellOff, LogIn, LogOut, Radio, RefreshCw, Shield, User as UserIcon } from 'lucide-react';
+import { Bell, BellOff, LogIn, LogOut, Monitor, Moon, Radio, RefreshCw, Shield, Sun, User as UserIcon } from 'lucide-react';
 import type { ConnectionStatus, Match, User } from '../types';
+
+export type ThemeMode = 'system' | 'dark' | 'light';
 
 interface HeaderProps {
   matches: Match[];
@@ -15,6 +17,8 @@ interface HeaderProps {
   pushEnabled: boolean;
   onTogglePush: () => void;
   onReconnect: () => void;
+  themeMode: ThemeMode;
+  onCycleTheme: () => void;
 }
 
 const STATUS_STYLES: Record<ConnectionStatus, { label: string; dot: string; badge: string }> = {
@@ -59,6 +63,8 @@ export function Header({
   pushEnabled,
   onTogglePush,
   onReconnect,
+  themeMode,
+  onCycleTheme,
 }: HeaderProps) {
   const s = STATUS_STYLES[status];
 
@@ -139,6 +145,22 @@ export function Header({
               {pushEnabled ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={onCycleTheme}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900 text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            aria-label={`Theme: ${themeMode} (click to switch)`}
+            title={`Theme: ${themeMode}`}
+          >
+            {themeMode === 'light' ? (
+              <Sun className="h-3.5 w-3.5 text-amber-400" />
+            ) : themeMode === 'dark' ? (
+              <Moon className="h-3.5 w-3.5 text-sky-300" />
+            ) : (
+              <Monitor className="h-3.5 w-3.5 text-emerald-300" />
+            )}
+          </button>
 
           {user ? (
             <div className="flex items-center gap-1.5">

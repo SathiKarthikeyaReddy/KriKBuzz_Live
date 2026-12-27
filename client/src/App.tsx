@@ -15,7 +15,7 @@ import { AskPanel } from './components/AskPanel';
 import { AuthModal } from './components/AuthModal';
 import { BallFeed } from './components/BallFeed';
 import { ChatPanel } from './components/ChatPanel';
-import { Header } from './components/Header';
+import { Header, type ThemeMode } from './components/Header';
 import { InningsSummaryCard } from './components/InningsSummaryCard';
 import { OfflineBanner } from './components/OfflineBanner';
 import { PredictionPanel } from './components/PredictionPanel';
@@ -78,6 +78,26 @@ export default function App() {
 
   const [pushSupported, setPushSupported] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
+    const saved = localStorage.getItem('krikbuzz_theme');
+    return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const useDark = themeMode === 'dark' || (themeMode === 'system' && mq.matches);
+      root.classList.toggle('dark', useDark);
+    };
+    apply();
+    localStorage.setItem('krikbuzz_theme', themeMode);
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, [themeMode]);
+
+  const cycleTheme = () =>
+    setThemeMode((m) => (m === 'system' ? 'light' : m === 'light' ? 'dark' : 'system'));
 
   const lastSeqRef = useRef<number>(0);
   const wsRef = useRef<MatchWsClient | null>(null);
@@ -307,6 +327,8 @@ export default function App() {
         pushEnabled={pushEnabled}
         onTogglePush={() => void handleTogglePush()}
         onReconnect={() => wsRef.current?.forceReconnect()}
+        themeMode={themeMode}
+        onCycleTheme={cycleTheme}
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-4 sm:px-5 sm:py-5">

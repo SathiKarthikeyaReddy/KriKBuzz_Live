@@ -49,8 +49,47 @@ export function AnalyticsPanel({ scorecard }: AnalyticsPanelProps) {
   const runningRuns = Math.max(0, active.runs - fourRuns - sixRuns - extraRuns);
   const totalForPct = Math.max(1, active.runs);
 
+  const ballsRemaining = Math.max(0, scorecard.maxOvers * 6 - active.legalBalls);
+  const projAtCrr = Math.round(active.runs + (active.runRate * ballsRemaining) / 6);
+  const projAt10 = Math.round(active.runs + (10 * ballsRemaining) / 6);
+  const projAt12 = Math.round(active.runs + (12 * ballsRemaining) / 6);
+
   return (
     <div className="space-y-4">
+      {/* Projected Score & Momentum */}
+      {!active.completed && ballsRemaining > 0 && (
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200">
+              Projected Score · {active.battingTeam}
+            </h3>
+            <span className="text-[10px] font-semibold text-emerald-300">
+              {ballsRemaining} balls left
+            </span>
+          </div>
+          <div className="mt-2.5 grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-2.5">
+              <div className="text-[10px] text-emerald-300">At CRR ({active.runRate.toFixed(1)})</div>
+              <div className="mt-0.5 font-mono text-lg font-extrabold text-white tabular-nums">
+                {projAtCrr}
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+              <div className="text-[10px] text-slate-400">At 10.0 RPO</div>
+              <div className="mt-0.5 font-mono text-lg font-extrabold text-sky-300 tabular-nums">
+                {projAt10}
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+              <div className="text-[10px] text-slate-400">At 12.0 RPO</div>
+              <div className="mt-0.5 font-mono text-lg font-extrabold text-amber-300 tabular-nums">
+                {projAt12}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Cumulative Run Worm */}
       <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
         <div className="flex items-center justify-between">
