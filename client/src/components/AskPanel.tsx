@@ -212,7 +212,7 @@ export function AskPanel({ matchId }: AskPanelProps) {
                 aria-label="Voice language"
                 value={voiceLang}
                 onChange={(e) => setVoiceLang(e.target.value)}
-                className="h-9 rounded-xl border border-slate-700 bg-slate-950/90 px-1.5 text-[10px] font-bold text-slate-300 focus:border-emerald-400 focus:outline-none"
+                className="h-9 rounded-xl border border-slate-700 bg-slate-950/90 px-2 py-0 text-[11px] font-bold leading-none text-slate-300 focus:border-emerald-400 focus:outline-none"
               >
                 {VOICE_LANGS.map((l) => (
                   <option key={l.code} value={l.code}>

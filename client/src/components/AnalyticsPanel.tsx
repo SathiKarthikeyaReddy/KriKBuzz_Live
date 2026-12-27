@@ -165,6 +165,7 @@ export function AnalyticsPanel({ scorecard }: AnalyticsPanelProps) {
                   stroke="#0f172a"
                   strokeWidth="1.2"
                   className="cursor-pointer transition-transform hover:scale-125"
+                  style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
                   onMouseEnter={() =>
                     setHovered({ label: `Over ${p.over}`, team: inn1.battingTeam, total: p.total, wickets: p.wickets })
                   }
@@ -185,6 +186,7 @@ export function AnalyticsPanel({ scorecard }: AnalyticsPanelProps) {
                   stroke="#0f172a"
                   strokeWidth="1.2"
                   className="cursor-pointer transition-transform hover:scale-125"
+                  style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
                   onMouseEnter={() =>
                     setHovered({ label: `Over ${p.over}`, team: inn2.battingTeam, total: p.total, wickets: p.wickets })
                   }
