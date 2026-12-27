@@ -180,16 +180,18 @@ html:not(.dark) .text-slate-500 {
   color: #64748b !important;
 }
 
+html:not(.dark) .text-emerald-200,
 html:not(.dark) .text-emerald-300,
 html:not(.dark) .text-emerald-400 {
   color: #047857 !important;
 }
 
-html:not(.dark) .text-sky-200,
-html:not(.dark) .text-sky-300 {
-  color: #0369a1 !important;
+html:not(.dark) .text-rose-200,
+html:not(.dark) .text-rose-300 {
+  color: #be123c !important;
 }
 
+html:not(.dark) .text-amber-200,
 html:not(.dark) .text-amber-300 {
   color: #b45309 !important;
 }
