@@ -15,8 +15,10 @@ import { AskPanel } from './components/AskPanel';
 import { AuthModal } from './components/AuthModal';
 import { BallFeed } from './components/BallFeed';
 import { ChatPanel } from './components/ChatPanel';
+import { EventToast, type ToastNotice } from './components/EventToast';
 import { Header, type ThemeMode } from './components/Header';
 import { InningsSummaryCard } from './components/InningsSummaryCard';
+import { IntroSplash } from './components/IntroSplash';
 import { KeyMomentsStrip } from './components/KeyMomentsStrip';
 import { OfflineBanner } from './components/OfflineBanner';
 import { PredictionPanel } from './components/PredictionPanel';
@@ -78,6 +80,20 @@ export default function App() {
   const [mobileTab, setMobileTab] = useState<MobileTab>('feed');
   const [authOpen, setAuthOpen] = useState(false);
   const [squadsOpen, setSquadsOpen] = useState(false);
+  const [showIntro, setShowIntro] = useState(() => !sessionStorage.getItem('krikbuzz_intro_seen'));
+  const [toast, setToast] = useState<ToastNotice | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const pushToast = useCallback((notice: Omit<ToastNotice, 'id'>) => {
+    setToast({ ...notice, id: `${Date.now()}-${Math.random()}` });
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 4200);
+  }, []);
+
+  const dismissIntro = useCallback(() => {
+    sessionStorage.setItem('krikbuzz_intro_seen', '1');
+    setShowIntro(false);
+  }, []);
 
   const [pushSupported, setPushSupported] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
@@ -241,7 +257,7 @@ export default function App() {
           if (typeof count === 'number' && count > 0) setReplayedCount(count);
         },
         onLatency: (ms) => setLatencyMs(ms),
-        onBall: (ball, freshScorecard) => {
+        onBall: (ball, freshScorecard, isReplay) => {
           if (ball.seq > lastSeqRef.current) {
             lastSeqRef.current = ball.seq;
           }
@@ -252,6 +268,19 @@ export default function App() {
             cacheSnapshot(match, freshScorecard, next);
             return next;
           });
+          if (!isReplay && ball.isWicket) {
+            pushToast({
+              kind: 'wicket',
+              title: `WICKET! ${ball.battingTeam}`,
+              body: `${ball.dismissedBatter || ball.batter} out off ${ball.bowler} (${ball.displayOver})`,
+            });
+          } else if (!isReplay && ball.runsOffBat === 6) {
+            pushToast({
+              kind: 'six',
+              title: `SIX! ${ball.batter}`,
+              body: `Maximum off ${ball.bowler} (${ball.displayOver})`,
+            });
+          }
         },
         onCommentary: (seq, commentary, source) => {
           setBalls((prev) =>
@@ -263,6 +292,11 @@ export default function App() {
         },
         onPredictionScored: (payload) => {
           setLeaderboard(payload.leaderboard);
+          pushToast({
+            kind: 'prediction',
+            title: `Over ${payload.over} Scored`,
+            body: `${payload.actualRuns} runs (${payload.actualBucket}) — leaderboard updated!`,
+          });
           if (token) {
             api
               .getMyPredictions(activeMatchId, token)
@@ -328,6 +362,7 @@ export default function App() {
 
   return (
     <div className="stadium-glow min-h-screen flex flex-col">
+      {showIntro && <IntroSplash onEnter={dismissIntro} />}
       {/* Top Scroll Progress Bar */}
       <div className="fixed top-0 left-0 right-0 z-50 h-0.5 bg-transparent pointer-events-none">
         <div
@@ -411,6 +446,47 @@ export default function App() {
         ) : (
           <div className="space-y-4">
             <ScoreboardHero match={match} scorecard={scorecard} latestBall={latestBall} />
+
+            {/* Compact KPI Strip */}
+            {(() => {
+              const active = scorecard.activeInnings;
+              const cycleActiveBalls = balls.filter(
+                (b) => b.cycle === scorecard.cycle && b.innings === scorecard.currentInnings
+              );
+              const dotBalls = cycleActiveBalls.filter((b) => b.isLegal && b.totalRuns === 0 && !b.isWicket).length;
+              const dotPct = active.legalBalls > 0 ? Math.round((dotBalls / active.legalBalls) * 100) : 0;
+              const lastCompletedOver = [...active.overSummaries].reverse().find((o) => o.completed);
+              const topBatter = [...active.batters].sort((a, b) => b.runs - a.runs || a.balls - b.balls)[0];
+
+              return (
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="card-3d rounded-xl border border-slate-800/80 bg-slate-900/70 px-3 py-2.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      Last Over
+                    </div>
+                    <div className="mt-0.5 font-mono text-base font-extrabold text-white tabular-nums">
+                      {lastCompletedOver ? `${lastCompletedOver.runs} runs` : '—'}
+                    </div>
+                  </div>
+                  <div className="card-3d rounded-xl border border-slate-800/80 bg-slate-900/70 px-3 py-2.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      Dot Balls
+                    </div>
+                    <div className="mt-0.5 font-mono text-base font-extrabold text-emerald-300 tabular-nums">
+                      {dotPct}%
+                    </div>
+                  </div>
+                  <div className="card-3d rounded-xl border border-slate-800/80 bg-slate-900/70 px-3 py-2.5 min-w-0">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      Top Scorer
+                    </div>
+                    <div className="mt-0.5 truncate font-mono text-base font-extrabold text-amber-300 tabular-nums">
+                      {topBatter ? `${topBatter.name.split(' ').pop()} ${topBatter.runs}` : '—'}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             <KeyMomentsStrip balls={balls.filter((b) => b.cycle === scorecard.cycle)} />
 
@@ -653,6 +729,7 @@ export default function App() {
 
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
       {match && <SquadsModal open={squadsOpen} match={match} onClose={() => setSquadsOpen(false)} />}
+      <EventToast toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );
 }

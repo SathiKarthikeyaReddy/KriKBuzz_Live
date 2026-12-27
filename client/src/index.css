@@ -120,6 +120,114 @@
   animation: scroll-3d-reveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Intro Splash: Ball breaking wicket stumps animation */
+@keyframes intro-ball-flight {
+  0% {
+    transform: translate(-10px, 152px) scale(0.75);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate(180px, 128px) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(355px, 108px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-streak-flash {
+  0%, 10% { opacity: 0; }
+  40% { opacity: 0.9; }
+  65%, 100% { opacity: 0; }
+}
+
+@keyframes intro-stump-middle-hit {
+  0%, 40% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(48px, -28px) rotate(135deg); opacity: 0.2; }
+}
+
+@keyframes intro-stump-left-hit {
+  0%, 40% { transform: rotate(0deg); }
+  100% { transform: rotate(-22deg) translate(-12px, 0); }
+}
+
+@keyframes intro-stump-right-hit {
+  0%, 40% { transform: rotate(0deg); }
+  100% { transform: rotate(28deg) translate(16px, -4px); }
+}
+
+@keyframes intro-bail-left-fly {
+  0%, 40% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(-55px, -68px) rotate(-260deg); opacity: 0; }
+}
+
+@keyframes intro-bail-right-fly {
+  0%, 40% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(78px, -74px) rotate(310deg); opacity: 0; }
+}
+
+@keyframes intro-shockwave-expand {
+  0%, 39% { transform: scale(0.3); opacity: 0; }
+  44% { opacity: 0.95; }
+  100% { transform: scale(9); opacity: 0; }
+}
+
+@keyframes intro-sparks-burst {
+  0%, 39% { opacity: 0; transform: scale(0.4); }
+  45% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(2); }
+}
+
+@keyframes intro-text-rise {
+  0%, 35% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.intro-ball {
+  animation: intro-ball-flight 1.75s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+.intro-streak {
+  animation: intro-streak-flash 1.75s ease-out forwards;
+}
+.intro-stump-middle {
+  transform-origin: 180px 186px;
+  animation: intro-stump-middle-hit 1.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.intro-stump-left {
+  transform-origin: 153px 186px;
+  animation: intro-stump-left-hit 1.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.intro-stump-right {
+  transform-origin: 207px 186px;
+  animation: intro-stump-right-hit 1.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.intro-bail-left {
+  transform-origin: 165px 77px;
+  animation: intro-bail-left-fly 1.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.intro-bail-right {
+  transform-origin: 195px 77px;
+  animation: intro-bail-right-fly 1.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.intro-shockwave {
+  transform-origin: 180px 128px;
+  animation: intro-shockwave-expand 1.75s ease-out forwards;
+}
+.intro-sparks {
+  transform-origin: 180px 128px;
+  animation: intro-sparks-burst 1.75s ease-out forwards;
+}
+.intro-wordmark {
+  animation: intro-text-rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.intro-sub {
+  animation: intro-text-rise 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 .stadium-glow {
   background:
     radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.16), transparent 65%),

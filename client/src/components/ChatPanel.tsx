@@ -12,6 +12,8 @@ interface ChatPanelProps {
   onOpenAuth: () => void;
 }
 
+const QUICK_REACTIONS = ['🔥 What a shot!', '6️⃣ SIX!', '😱 WICKET!', '👏 Great bowling!', "Let's go!"];
+
 export function ChatPanel({
   matchId,
   messages,
@@ -149,7 +151,21 @@ export function ChatPanel({
             Sign in to join fan chat
           </button>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="space-y-2">
+            <div className="flex gap-1 overflow-x-auto pb-0.5">
+              {QUICK_REACTIONS.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  disabled={sending}
+                  onClick={() => setText(chip)}
+                  className="shrink-0 rounded-full border border-slate-700/80 bg-slate-950/60 px-2 py-0.5 text-[10px] font-medium text-slate-300 transition hover:border-emerald-500/50 hover:text-emerald-300"
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
             <label htmlFor="chat-input" className="sr-only">
               Chat message
             </label>
@@ -170,6 +186,7 @@ export function ChatPanel({
             >
               <Send className="h-4 w-4" />
             </button>
+            </div>
           </div>
         )}
       </form>

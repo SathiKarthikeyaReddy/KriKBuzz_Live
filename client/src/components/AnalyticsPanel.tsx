@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { MatchScorecard } from '../types';
 
 interface AnalyticsPanelProps {
@@ -5,6 +6,7 @@ interface AnalyticsPanelProps {
 }
 
 export function AnalyticsPanel({ scorecard }: AnalyticsPanelProps) {
+  const [hovered, setHovered] = useState<{ label: string; team: string; total: number; wickets: number } | null>(null);
   const inn1 = scorecard.innings[0];
   const inn2 = scorecard.innings[1];
   const active = scorecard.activeInnings;
@@ -149,25 +151,54 @@ export function AnalyticsPanel({ scorecard }: AnalyticsPanelProps) {
                 points={`10,110 ${toPolyline(worm2)}`}
               />
             )}
-            {/* Wicket dot markers */}
-            {[...worm1, ...worm2]
-              .filter((p) => p.wickets > 0)
-              .map((p, idx) => {
-                const x = (p.over / Math.max(1, oversCount)) * 280 + 10;
-                const y = 110 - (p.total / maxWormRuns) * 95;
-                return (
-                  <circle
-                    key={`wkt-${idx}`}
-                    cx={x}
-                    cy={y}
-                    r="3.2"
-                    fill="#f43f5e"
-                    stroke="#0f172a"
-                    strokeWidth="1.2"
-                  />
-                );
-              })}
+            {/* Wicket dot markers & interactive hover points */}
+            {worm1.map((p) => {
+              const x = (p.over / Math.max(1, oversCount)) * 280 + 10;
+              const y = 110 - (p.total / maxWormRuns) * 95;
+              return (
+                <circle
+                  key={`w1-${p.over}`}
+                  cx={x}
+                  cy={y}
+                  r={p.wickets > 0 ? 4 : 3.2}
+                  fill={p.wickets > 0 ? '#f43f5e' : '#34d399'}
+                  stroke="#0f172a"
+                  strokeWidth="1.2"
+                  className="cursor-pointer transition-transform hover:scale-125"
+                  onMouseEnter={() =>
+                    setHovered({ label: `Over ${p.over}`, team: inn1.battingTeam, total: p.total, wickets: p.wickets })
+                  }
+                  onMouseLeave={() => setHovered(null)}
+                />
+              );
+            })}
+            {worm2.map((p) => {
+              const x = (p.over / Math.max(1, oversCount)) * 280 + 10;
+              const y = 110 - (p.total / maxWormRuns) * 95;
+              return (
+                <circle
+                  key={`w2-${p.over}`}
+                  cx={x}
+                  cy={y}
+                  r={p.wickets > 0 ? 4 : 3.2}
+                  fill={p.wickets > 0 ? '#f43f5e' : '#38bdf8'}
+                  stroke="#0f172a"
+                  strokeWidth="1.2"
+                  className="cursor-pointer transition-transform hover:scale-125"
+                  onMouseEnter={() =>
+                    setHovered({ label: `Over ${p.over}`, team: inn2.battingTeam, total: p.total, wickets: p.wickets })
+                  }
+                  onMouseLeave={() => setHovered(null)}
+                />
+              );
+            })}
           </svg>
+        )}
+        {hovered && (
+          <div className="mt-1.5 flex items-center justify-center rounded-lg border border-slate-700/80 bg-slate-950/70 px-2.5 py-1 text-[11px] font-mono text-slate-200 tabular-nums">
+            {hovered.team} · {hovered.label}: <strong className="ml-1 text-emerald-300">{hovered.total} runs</strong>
+            {hovered.wickets > 0 && <span className="ml-1.5 text-rose-400">({hovered.wickets} W)</span>}
+          </div>
         )}
       </section>
 

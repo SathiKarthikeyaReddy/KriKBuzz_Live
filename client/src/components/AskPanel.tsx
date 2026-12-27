@@ -40,12 +40,20 @@ function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+const VOICE_LANGS = [
+  { code: 'en-IN', label: 'EN' },
+  { code: 'hi-IN', label: 'हिं' },
+  { code: 'ta-IN', label: 'த' },
+  { code: 'te-IN', label: 'తె' },
+] as const;
+
 export function AskPanel({ matchId }: AskPanelProps) {
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<QaItem[]>([]);
   const [listening, setListening] = useState(false);
+  const [voiceLang, setVoiceLang] = useState<string>('en-IN');
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   const voiceSupported = typeof window !== 'undefined' && getSpeechRecognitionCtor() !== null;
@@ -83,7 +91,7 @@ export function AskPanel({ matchId }: AskPanelProps) {
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) return;
     const rec = new Ctor();
-    rec.lang = 'en-IN';
+    rec.lang = voiceLang;
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     rec.onresult = (event) => {
@@ -199,19 +207,33 @@ export function AskPanel({ matchId }: AskPanelProps) {
             className="flex-1 rounded-xl border border-slate-700 bg-slate-950/90 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
           />
           {voiceSupported && (
-            <button
-              type="button"
-              onClick={toggleVoice}
-              aria-label={listening ? 'Stop voice input' : 'Ask with voice'}
-              title={listening ? 'Listening… click to stop' : 'Voice Ask the Match'}
-              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
-                listening
-                  ? 'border-rose-400 bg-rose-500 text-white animate-pulse'
-                  : 'border-slate-700 bg-slate-800 text-slate-300 hover:border-emerald-400/50 hover:text-emerald-300'
-              }`}
-            >
-              {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-            </button>
+            <>
+              <select
+                aria-label="Voice language"
+                value={voiceLang}
+                onChange={(e) => setVoiceLang(e.target.value)}
+                className="h-9 rounded-xl border border-slate-700 bg-slate-950/90 px-1.5 text-[10px] font-bold text-slate-300 focus:border-emerald-400 focus:outline-none"
+              >
+                {VOICE_LANGS.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={toggleVoice}
+                aria-label={listening ? 'Stop voice input' : 'Ask with voice'}
+                title={listening ? 'Listening… click to stop' : 'Voice Ask the Match'}
+                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                  listening
+                    ? 'border-rose-400 bg-rose-500 text-white animate-pulse'
+                    : 'border-slate-700 bg-slate-800 text-slate-300 hover:border-emerald-400/50 hover:text-emerald-300'
+                }`}
+              >
+                {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              </button>
+            </>
           )}
           <button
             type="submit"
